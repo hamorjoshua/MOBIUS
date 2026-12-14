@@ -1,8 +1,8 @@
 
 const scope = self.registration.scope;
 const prefix = `mobius:${scope}:`;
-const cacheName = prefix + '98ee689c1d10';
-const urls = ["index.html","icons/192.png","icons/512.png","icons/apple.png","icons/maskable.png","manifest.webmanifest","assets/mobius-DK-NptDl.webp","assets/Regular-SvqfeLYq.woff","assets/Bold-BE72Y0Oc.woff","assets/anchor-8cJsKxf8.webp","assets/goal-CJ410aog.webp","assets/threat-bPcFXUNd.webp","assets/index-0TPa_ZwP.css","assets/index-DNVGE22p.js"].map((path) => new URL(path, scope).href);
+const cacheName = prefix + '7136e3de420c';
+const urls = ["index.html","icons/192.png","icons/512.png","icons/apple.png","icons/maskable.png","manifest.webmanifest","assets/mobius-DK-NptDl.webp","assets/Regular-SvqfeLYq.woff","assets/Bold-BE72Y0Oc.woff","assets/anchor-8cJsKxf8.webp","assets/goal-CJ410aog.webp","assets/threat-bPcFXUNd.webp","assets/index-PrNlEyS6.css","assets/index-gaW6jmK8.js"].map((path) => new URL(path, scope).href);
 const index = new URL('index.html', scope).href;
 
 self.addEventListener('install', (event) => {
