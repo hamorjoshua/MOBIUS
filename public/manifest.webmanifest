@@ -1,0 +1,32 @@
+{
+  "name": "Negative Space",
+  "short_name": "Negative Space",
+  "description": "Fold the board to collect three goals and erase four threats.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#f4f1e8",
+  "background_color": "#f4f1e8",
+  "icons": [
+    {
+      "src": "./icons/192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
