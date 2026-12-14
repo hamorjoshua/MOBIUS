@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  pages: read
 
 concurrency:
   group: publish-game
@@ -13,6 +14,8 @@ concurrency:
 
 jobs:
   build:
+    outputs:
+      pages_type: ${{ steps.site.outputs.type }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,14 +26,41 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Read the configured Pages publishing method
+        id: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          kind=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .build_type)
+          echo "type=$kind" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.site.outputs.type == 'workflow'
+        with:
+          path: dist/
       - uses: actions/upload-artifact@v4
+        if: steps.site.outputs.type == 'legacy'
         with:
           name: game
           path: dist/
           retention-days: 2
 
+  deploy:
+    needs: build
+    if: needs.build.outputs.pages_type == 'workflow'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
   publish:
     needs: build
+    if: needs.build.outputs.pages_type == 'legacy'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -58,4 +88,8 @@ jobs:
       - name: Request a Pages build of the publishing branch
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+        run: |
+          if ! result=$(gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds" 2>&1); then
+            echo "::error::${result}"
+            exit 1
+          fi
