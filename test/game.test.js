@@ -17,3 +17,13 @@ test('fatal folds can be previewed without ending the source game',()=>{
   const s=initialState(); s.grid[1][2]='A';const n=simulateAction(s,fold('row',0));
   assert.equal(n.status,'lost');assert.equal(s.status,'playing');
 });
+test('paper layers survive folds, rotate with pinches, and serialize with the board',()=>{
+  const old=initialState();delete old.paper;
+  const row=simulateAction(old,fold('row',0));
+  assert.deepEqual(row.paper[0][0],{row:1,col:0});assert.equal(old.paper,undefined);
+  const rotated=simulateAction(JSON.parse(JSON.stringify(row)),pinch(0,0));
+  assert.deepEqual(rotated.paper[0][1],{row:0,col:1});
+  const col=simulateAction(rotated,fold('col',0));
+  assert.equal(col.paper.length,col.grid.length);assert.equal(col.paper[0].length,col.grid[0].length);
+  assert.equal(col.paper.flat().reduce((n,p)=>n+1+p.row+p.col,0),25);
+});

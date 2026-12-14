@@ -50,3 +50,33 @@ dialog{background:var(--paper);color:var(--ink);border:1px solid var(--ink);bord
   .cover-art{width:38%}
   .mobius .boardbar{min-height:15px}
 }
+
+/* The flap shares the sheet's texture coordinates on both faces. */
+.paper-flap { position:absolute;z-index:4;pointer-events:none;transform-style:preserve-3d; }
+.paper-flap.across { transform-origin:center bottom; }
+.paper-flap.down { transform-origin:right center; }
+.paper-flap.turn { transform-origin:center; }
+.flap-face { position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--leaf-cols),1fr);grid-template-rows:repeat(var(--leaf-rows),1fr);background:#f5ecd7 url('./art/creases.svg') var(--paper-pos)/var(--paper-size) no-repeat;backface-visibility:hidden;-webkit-backface-visibility:hidden;outline:1px solid #877150; }
+.flap-face.front { box-shadow:0 3px 6px #5a493849; }
+.flap-face.verso { background-color:#decda8;background-blend-mode:multiply; }
+.across .verso { transform:rotateX(180deg); }
+.down .verso { transform:rotateY(180deg); }
+.across .front { background-image:linear-gradient(to bottom,#fff8 0%,transparent 48%,#855f3238),url('./art/creases.svg');background-size:100% 100%,var(--paper-size);background-position:center,var(--paper-pos); }
+.down .front { background-image:linear-gradient(to right,#fff8 0%,transparent 48%,#855f3238),url('./art/creases.svg');background-size:100% 100%,var(--paper-size);background-position:center,var(--paper-pos); }
+.flap-print { position:relative;display:grid;place-items:center;font-size:clamp(28px,11.5cqw,48px);box-shadow:inset -1px -1px 0 #84796055; }
+.fold-sheet .cell.lifted { background:repeating-linear-gradient(132deg,#ded7c8 0 1px,#eee9df 1px 5px); }
+.fold-sheet .lifted > *, .fold-sheet .lifted.empty:after { visibility:hidden; }
+.fold-sheet .crease { z-index:5; }
+.seam-tab { position:absolute;z-index:2;pointer-events:none;display:grid;place-items:center;color:#93431c;background:#f5eee0;border:1px solid #b6a78d;width:14px;height:14px;border-radius:50%;font:11px/1 sans-serif; }
+.seam-tab.row { top:var(--at);right:0;transform:translate(35%,-50%); }
+.seam-tab.col { left:var(--at);bottom:0;transform:translate(-50%,35%) rotate(-90deg); }
+.paper-edges { position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(145deg,transparent 65%,#8d6e4016); }
+.ply { position:absolute;display:block; }
+.ply.horizontal { bottom:var(--inset);left:0;right:0;height:2px;background:linear-gradient(#8c7959,#fef6e4); }
+.ply.vertical { right:var(--inset);top:0;bottom:0;width:2px;background:linear-gradient(90deg,#8c7959,#fef6e4); }
+.folding-copy { position:absolute;pointer-events:none;z-index:5; }
+.fold-sheet.awaiting-fold { visibility:hidden; }
+.fold-sheet.settling { background:transparent;box-shadow:none;border-color:transparent; }
+.fold-sheet.settling .cell { transform-origin:top left;background-color:#f5efdf; }
+.fold-sheet.settling .seam-tab { visibility:hidden; }
+.contact-mark { position:absolute;bottom:3px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 clamp(8px,2.5cqw,11px)/1.3 Space,sans-serif;background:#fff5df;color:#67351e;border:1px solid #bb9773;padding:0 3px; }

@@ -1,7 +1,30 @@
 export function initialState(layout = 'open') {
   const grid = ['G.T.G','.....','T.A.T','.....','..T.G'].map(row => [...row]);
   if (layout === 'walls') grid[1][1] = grid[3][3] = 'W';
-  return {grid, charges: 4, goals: 0, threats: 4, moves: 0, layout, status: 'playing', note: ''};
+  return {grid, paper: blankPaper(grid), charges: 4, goals: 0, threats: 4, moves: 0, layout, status: 'playing', note: ''};
+}
+
+// Each value counts internal paper joins along its two local axes.
+function blankPaper(grid) {
+  return grid.map(row => row.map(() => ({row:0, col:0})));
+}
+function trackPaper(previous, next, a) {
+  // Older saves have no crease history. Start tracking from their saved board.
+  const paper = next.paper ?? blankPaper(previous.grid);
+  next.paper = paper;
+  if (a.type === 'pinch') {
+    const {r,c} = a;
+    const cycle = [[r,c],[r,c+1],[r+1,c+1],[r+1,c]];
+    const turned = cycle.map(([y,x]) => ({row:paper[y][x].col,col:paper[y][x].row}));
+    cycle.forEach(([y,x],i) => { paper[y][x] = turned[(i+3)%4]; });
+    return;
+  }
+  const merged = foldPairs(paper,a.axis,a.i).map(([src,dst]) => ({
+    row:src.row+dst.row+Number(a.axis==='row'),
+    col:src.col+dst.col+Number(a.axis==='col'),
+  }));
+  if (a.axis==='row') paper.splice(a.i,2,merged);
+  else paper.forEach((line,r) => line.splice(a.i,2,merged[r]));
 }
 
 function collision(a, b) {
@@ -41,6 +64,7 @@ export function simulateAction(s,a) {
   const next = structuredClone(s);
   const g = next.grid;
   next.moves++;
+  trackPaper(s,next,a);
   if (a.type === 'pinch') {
     const {r,c} = a;
     [g[r][c],g[r][c+1],g[r+1][c+1],g[r+1][c]] = [g[r+1][c],g[r][c],g[r][c+1],g[r+1][c+1]];
