@@ -1,2 +1,0 @@
-# MOBIUS
-Negative-Space Origami
