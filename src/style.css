@@ -51,18 +51,25 @@ dialog{background:var(--paper);color:var(--ink);border:1px solid var(--ink);bord
   .mobius .boardbar{min-height:15px}
 }
 
-/* The flap shares the sheet's texture coordinates on both faces. */
+/* One inherited angle keeps both faces and the trailing sheet attached. */
+@property --bend { syntax:'<angle>'; inherits:true; initial-value:0deg; }
+.fold-sheet.bellows { background:none;box-shadow:none;border-color:transparent; }
+.fold-sheet.bellows .cell { background-color:var(--paper);background-image:url('./art/creases.svg');background-size:calc(100% * var(--cols)) calc(100% * var(--rows)); }
+.fold-sheet.bellows .ridge-first { background-color:#fff4dc; }
+.fold-sheet.bellows .ridge-second { background-color:#e8d8bc; }
+.bellows { --slide:calc(200% * (cos(var(--bend)) - 1)); }
+.bellows.row .ridge-first { transform-origin:top;transform:rotateX(var(--bend)); }
+.bellows.row .ridge-second { transform-origin:bottom;transform:translateY(var(--slide)) rotateX(calc(-1 * var(--bend))); }
+.bellows.row .sliding { transform:translateY(var(--slide)); }
+.bellows.col .ridge-first { transform-origin:left;transform:rotateY(calc(-1 * var(--bend))); }
+.bellows.col .ridge-second { transform-origin:right;transform:translateX(var(--slide)) rotateY(var(--bend)); }
+.bellows.col .sliding { transform:translateX(var(--slide)); }
+.bellows.row .crease { transform:translateY(calc(var(--slide) / (2 * var(--rows)))); }
+.bellows.col .crease { transform:translateX(calc(var(--slide) / (2 * var(--cols)))); }
 .paper-flap { position:absolute;z-index:4;pointer-events:none;transform-style:preserve-3d; }
-.paper-flap.across { transform-origin:center bottom; }
-.paper-flap.down { transform-origin:right center; }
 .paper-flap.turn { transform-origin:center; }
 .flap-face { position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--leaf-cols),1fr);grid-template-rows:repeat(var(--leaf-rows),1fr);background:#f5ecd7 url('./art/creases.svg') var(--paper-pos)/var(--paper-size) no-repeat;backface-visibility:hidden;-webkit-backface-visibility:hidden;outline:1px solid #877150; }
 .flap-face.front { box-shadow:0 3px 6px #5a493849; }
-.flap-face.verso { background-color:#decda8;background-blend-mode:multiply; }
-.across .verso { transform:rotateX(180deg); }
-.down .verso { transform:rotateY(180deg); }
-.across .front { background-image:linear-gradient(to bottom,#fff8 0%,transparent 48%,#855f3238),url('./art/creases.svg');background-size:100% 100%,var(--paper-size);background-position:center,var(--paper-pos); }
-.down .front { background-image:linear-gradient(to right,#fff8 0%,transparent 48%,#855f3238),url('./art/creases.svg');background-size:100% 100%,var(--paper-size);background-position:center,var(--paper-pos); }
 .flap-print { position:relative;display:grid;place-items:center;font-size:clamp(28px,11.5cqw,48px);box-shadow:inset -1px -1px 0 #84796055; }
 .fold-sheet .cell.lifted { background:repeating-linear-gradient(132deg,#ded7c8 0 1px,#eee9df 1px 5px); }
 .fold-sheet .lifted > *, .fold-sheet .lifted.empty:after { visibility:hidden; }
