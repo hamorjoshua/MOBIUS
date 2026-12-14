@@ -45,3 +45,8 @@ dialog{background:var(--paper);color:var(--ink);border:1px solid var(--ink);bord
 .mobius .tools button { border-radius:2px; }
 .mobius .message { border-left:2px solid #af4727; padding-left:10px; }
 @media(max-height:700px){.fold-cover{height:74px;min-height:74px}.fold-cover h1{font-size:34px}.cover-type p{font-size:11px;margin:2px}.fold-cover .guide{position:absolute;left:106%;bottom:0}.cover-art{width:42%}}
+@media(max-height:600px){
+  .fold-cover{height:51px;min-height:51px}
+  .cover-art{width:38%}
+  .mobius .boardbar{min-height:15px}
+}
