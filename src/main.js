@@ -12,6 +12,18 @@ function selected(r,c) {
   if (mode==='pinch') return [selection.r,selection.r+1].includes(r) && [selection.c,selection.c+1].includes(c);
   return [selection.i,selection.i+1].includes(mode==='row'?r:c);
 }
+function seamOverlay(a,rows,cols,after) {
+  if (!a || after) return '';
+  let geometry;
+  if (a.type==='pinch') {
+    const x=a.c*100/cols,y=a.r*100/rows;
+    geometry='<rect x="'+x+'%" y="'+y+'%" width="'+200/cols+'%" height="'+200/rows+'%" />';
+  } else {
+    const row=a.axis==='row', pos=(a.i+1)*100/(row?rows:cols)+'%';
+    geometry=row?'<line x1="0" x2="100%" y1="'+pos+'" y2="'+pos+'"/>':'<line y1="0" y2="100%" x1="'+pos+'" x2="'+pos+'"/>';
+  }
+  return '<svg class="crease" aria-hidden="true">'+geometry+'</svg>';
+}
 function draw() {
   const after=selection?simulateAction(state,selection):null;
   const g=(showAfter && after?after:state).grid, h=g.length,w=g[0].length;
@@ -23,7 +35,7 @@ function draw() {
   const preview=after ? (after.status==='lost'?'<strong>Defeat if committed.</strong> ':after.status==='won'?'<strong>Winning move.</strong> ':'<strong>Preview.</strong> ')+after.note : '';
   shell({title:'Negative Space',section:'<span>'+(showAfter?'Result preview':'Fold field')+'</span><strong>'+h+' × '+w+'</strong>',
     stats:stat('Goals',state.goals+'<small> / 3</small>')+stat('Threats',state.threats)+stat('Pinches',state.charges+'<small> / 4</small>'),
-    board:'<div class="grid" style="--cols:'+w+';--rows:'+h+';--ratio:'+w/h+'">'+cells+'</div>',
+    board:'<div class="grid fold-sheet" style="--cols:'+w+';--rows:'+h+';--ratio:'+w/h+'">'+cells+seamOverlay(selection,h,w,showAfter)+'</div>',
     legend:key('anchor','Anchor')+key('goal','Goal')+key('threat','Threat')+(state.layout==='walls'?key('wall','Wall'):''),
     tools:'<div class="tools">'+[['row','Fold rows'],['col','Fold cols'],['pinch','Pinch ↻']].map(([id,label])=>button(id,label,{pressed:mode===id,disabled:state.status!=='playing'})).join('')+'</div>',
     message:state.status!=='playing'?endCopy(state):preview||notice||idle[mode],

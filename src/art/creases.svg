@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="sheet" x2=".82" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fffaf0"/><stop offset=".55" stop-color="#f3eddc"/><stop offset="1" stop-color="#eee6d6"/></linearGradient>
+  <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0v4" stroke="#796a54" stroke-width=".7"/></pattern>
+ </defs>
+ <rect width="500" height="500" fill="url(#sheet)"/>
+ <path d="M0 0 299 201 0 100Z M299 201 500 300 500 0Z M0 400 200 300 100 500Z" fill="#8a8069" opacity=".10"/>
+ <path d="m0 100 299 101-99 99Z M500 300 299 201 400 500Z M200 300 400 500 100 500Z" fill="#fff" opacity=".44"/>
+ <path d="M0 100 200 300 0 400Z M299 201 500 0 500 100Z M200 300 400 500 300 500Z" fill="url(#hatch)" opacity=".09"/>
+ <path d="m0 0 299 201L500 0M0 100l299 101 201 99M299 201l-99 99L0 400m200-100L100 500m100-200L400 500 299 201" fill="none" stroke="#76654e" stroke-opacity=".17" stroke-width=".9"/>
+ <path d="m1 101 198 199M301 201l198 98m-298 1 198 198" stroke="#fffdf3" stroke-width="2" fill="none"/>
+</svg>

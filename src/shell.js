@@ -1,4 +1,5 @@
 import './style.css';
+import loopArt from './art/mobius.webp';
 const app=document.querySelector('#app'), dialog=document.querySelector('#dialog');
 export const button=(id,label,opts={}) => '<button type="button" data-do="'+id+'" class="'+(opts.cls||'')+'" '+(opts.disabled?'disabled ':'')+(opts.pressed==null?'':'aria-pressed="'+opts.pressed+'"')+'>'+label+'</button>';
 export const stat=(label,value) => '<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';
@@ -7,13 +8,13 @@ export const tile=(type,label='') => '<i aria-hidden="true" class="piece '+type+
 export const key=(type,name) => '<span>'+tile(type)+name+'</span>';
 export function shell({id,title,section,stats,board,legend,tools,message,actions}) {
   const focus=app.contains(document.activeElement)?document.activeElement.dataset.do:null;
-  app.innerHTML='<header><div class="identity"><span class="mark" aria-hidden="true"><i></i><b></b></span><h1>'+title+'</h1></div>'+button('help','Guide',{cls:'guide'})+'</header>'+
+  app.innerHTML='<header class="fold-cover"><div class="cover-type"><h1>MÖBIUS</h1><p>'+title+'</p>'+button('help','Guide',{cls:'guide'})+'</div><img class="cover-art" src="'+loopArt+'" alt=""></header>'+
     '<dl class="stats">'+stats+'</dl><section class="arena"><div class="boardbar">'+section+'</div><div class="surface">'+board+'</div><div class="legend">'+legend+'</div></section>'+
     '<section class="control">'+tools+'<div class="message" role="status">'+message+'</div><div class="actions">'+actions+'</div></section>';
   if (focus) app.querySelector('[data-do="'+CSS.escape(focus)+'"]:not(:disabled)')?.focus({preventScroll:true});
 }
 export function modal(title,html,footer=button('close','Back to game',{cls:'primary'})) {
-  dialog.innerHTML='<h2>'+title+'</h2>'+html+'<div class="dialog-actions">'+footer+'</div>';
+  dialog.innerHTML=(title==='Negative Space'?'<img class="guide-art" src="'+loopArt+'" alt="Folded Möbius strip">':'')+'<h2>'+title+'</h2>'+html+'<div class="dialog-actions">'+footer+'</div>';
   if (!dialog.open) dialog.showModal();
 }
 export function close(){dialog.close();}
