@@ -51,25 +51,32 @@ dialog{background:var(--paper);color:var(--ink);border:1px solid var(--ink);bord
   .mobius .boardbar{min-height:15px}
 }
 
-/* One inherited angle keeps both faces and the trailing sheet attached. */
-@property --bend { syntax:'<angle>'; inherits:true; initial-value:0deg; }
-.fold-sheet.bellows { background:none;box-shadow:none;border-color:transparent; }
-.fold-sheet.bellows .cell { background-color:var(--paper);background-image:url('./art/creases.svg');background-size:calc(100% * var(--cols)) calc(100% * var(--rows)); }
-.fold-sheet.bellows .ridge-first { background-color:#fff4dc; }
-.fold-sheet.bellows .ridge-second { background-color:#e8d8bc; }
-.bellows { --slide:calc(200% * (cos(var(--bend)) - 1)); }
-.bellows.row .ridge-first { transform-origin:top;transform:rotateX(var(--bend)); }
-.bellows.row .ridge-second { transform-origin:bottom;transform:translateY(var(--slide)) rotateX(calc(-1 * var(--bend))); }
-.bellows.row .sliding { transform:translateY(var(--slide)); }
-.bellows.col .ridge-first { transform-origin:left;transform:rotateY(calc(-1 * var(--bend))); }
-.bellows.col .ridge-second { transform-origin:right;transform:translateX(var(--slide)) rotateY(var(--bend)); }
-.bellows.col .sliding { transform:translateX(var(--slide)); }
-.bellows.row .crease { transform:translateY(calc(var(--slide) / (2 * var(--rows)))); }
-.bellows.col .crease { transform:translateX(calc(var(--slide) / (2 * var(--cols)))); }
-.paper-flap { position:absolute;z-index:4;pointer-events:none;transform-style:preserve-3d; }
+/* Folding: the moving strip tilts off the page when selected, then flips over the seam. */
+.fold-sheet.lifting { perspective:700px; }
+.fold-sheet .cell.flap-src { z-index:3;background:#fbf3e2;box-shadow:0 0 0 1px #a9351866,0 6px 10px #5a493840; }
+.lifting.row .flap-src { transform-origin:50% 100%;transform:rotateX(-20deg); }
+.lifting.col .flap-src { transform-origin:100% 50%;transform:rotateY(20deg); }
+.fold-sheet .cell.flap-dst { background:#ef923726; }
+.fold-sheet.paper-cells { background:none;box-shadow:none;border-color:transparent; }
+.fold-sheet.paper-cells .cell { background-color:var(--paper);background-image:url('./art/creases.svg'); }
+.fold-sheet .cell.hole { background:repeating-linear-gradient(132deg,#d9d1c1 0 1px,#ebe5da 1px 5px); }
+.flip-flap { position:absolute;z-index:4;pointer-events:none;transform-style:preserve-3d; }
+.flap-side { position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;outline:1px solid #8a7556; }
+.flap-side.front { background:#f8f1e2 url('./art/creases.svg') no-repeat; }
+.flap-side.back { background:linear-gradient(#efe3c9,#e3d3b2); }
+.flap-side.back.row { transform:rotateX(180deg);box-shadow:inset 0 2px 0 #fff8e8,inset 0 -2px 0 #9c855f; }
+.flap-side.back.col { transform:rotateY(180deg);box-shadow:inset 2px 0 0 #fff8e8,inset -2px 0 0 #9c855f; }
+.float-layer { position:absolute;inset:0;z-index:6;pointer-events:none; }
+.float-piece { position:absolute;display:grid;place-items:center;font-size:clamp(28px,11.5cqw,48px); }
+.burst { position:absolute;border-radius:50%;pointer-events:none;z-index:7; }
+.burst.gain { box-shadow:0 0 0 3px #244fb5,0 0 14px 4px #5d86e6aa; }
+.burst.clear { box-shadow:0 0 0 3px #22231f,0 0 12px 3px #22231f66; }
+.burst.bad { background:radial-gradient(#e0301e99,#e0301e00 70%); }
+.sheet-edge { position:absolute;z-index:3;pointer-events:none;border:1px solid #5d584d;box-shadow:1px 2px #f8f3e6,2px 3px #a79a84; }
+/* Pinch: a 2x2 plate turns while its pieces stay upright. */
+.paper-flap { position:absolute;z-index:4;pointer-events:none; }
 .paper-flap.turn { transform-origin:center; }
-.flap-face { position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--leaf-cols),1fr);grid-template-rows:repeat(var(--leaf-rows),1fr);background:#f5ecd7 url('./art/creases.svg') var(--paper-pos)/var(--paper-size) no-repeat;backface-visibility:hidden;-webkit-backface-visibility:hidden;outline:1px solid #877150; }
-.flap-face.front { box-shadow:0 3px 6px #5a493849; }
+.flap-face { position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;background:#f5ecd7 url('./art/creases.svg') var(--paper-pos)/var(--paper-size) no-repeat;outline:1px solid #877150; }
 .flap-print { position:relative;display:grid;place-items:center;font-size:clamp(28px,11.5cqw,48px);box-shadow:inset -1px -1px 0 #84796055; }
 .fold-sheet .cell.lifted { background:repeating-linear-gradient(132deg,#ded7c8 0 1px,#eee9df 1px 5px); }
 .fold-sheet .lifted > *, .fold-sheet .lifted.empty:after { visibility:hidden; }
