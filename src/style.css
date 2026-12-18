@@ -94,3 +94,6 @@ dialog{background:var(--paper);color:var(--ink);border:1px solid var(--ink);bord
 .fold-sheet.settling .cell { transform-origin:top left;background-color:#f5efdf; }
 .fold-sheet.settling .seam-tab { visibility:hidden; }
 .contact-mark { position:absolute;bottom:3px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 clamp(8px,2.5cqw,11px)/1.3 Space,sans-serif;background:#fff5df;color:#67351e;border:1px solid #bb9773;padding:0 3px; }
+.puzzle-list{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.puzzle-list button{flex:1 1 40%}
+.puzzle-list button[aria-pressed=true]{outline:2px solid currentColor}

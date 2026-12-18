@@ -1,0 +1,307 @@
+[
+ {
+  "id": "First folds-3",
+  "name": "First folds 1",
+  "grid": [
+   "..A",
+   "..G",
+   "..."
+  ],
+  "pinches": 0,
+  "tier": "First folds",
+  "seed": 3,
+  "par": 1,
+  "difficulty": 3.6
+ },
+ {
+  "id": "First folds-4",
+  "name": "First folds 2",
+  "grid": [
+   "...",
+   "AG.",
+   "..."
+  ],
+  "pinches": 0,
+  "tier": "First folds",
+  "seed": 4,
+  "par": 1,
+  "difficulty": 4.2
+ },
+ {
+  "id": "First folds-5",
+  "name": "First folds 3",
+  "grid": [
+   "...",
+   ".G.",
+   ".A."
+  ],
+  "pinches": 0,
+  "tier": "First folds",
+  "seed": 5,
+  "par": 1,
+  "difficulty": 4.2
+ },
+ {
+  "id": "Two rings-4",
+  "name": "Two rings 1",
+  "grid": [
+   "....",
+   "....",
+   ".AG.",
+   ".G.."
+  ],
+  "pinches": 0,
+  "tier": "Two rings",
+  "seed": 4,
+  "par": 2,
+  "difficulty": 6.1
+ },
+ {
+  "id": "Two rings-31",
+  "name": "Two rings 2",
+  "grid": [
+   "....",
+   "...G",
+   ".A.G",
+   "...."
+  ],
+  "pinches": 0,
+  "tier": "Two rings",
+  "seed": 31,
+  "par": 3,
+  "difficulty": 6.5
+ },
+ {
+  "id": "Two rings-23",
+  "name": "Two rings 3",
+  "grid": [
+   "....",
+   "....",
+   ".GGA",
+   "...."
+  ],
+  "pinches": 0,
+  "tier": "Two rings",
+  "seed": 23,
+  "par": 2,
+  "difficulty": 6.6
+ },
+ {
+  "id": "Threats-49",
+  "name": "Threats 1",
+  "grid": [
+   "....",
+   "....",
+   "T..A",
+   ".T.G"
+  ],
+  "pinches": 0,
+  "tier": "Threats",
+  "seed": 49,
+  "par": 2,
+  "difficulty": 5.3
+ },
+ {
+  "id": "Threats-16",
+  "name": "Threats 2",
+  "grid": [
+   "...T",
+   "...T",
+   "A...",
+   "G..."
+  ],
+  "pinches": 0,
+  "tier": "Threats",
+  "seed": 16,
+  "par": 2,
+  "difficulty": 5.4
+ },
+ {
+  "id": "Threats-29",
+  "name": "Threats 3",
+  "grid": [
+   "....",
+   ".T.G",
+   "T..A",
+   "...."
+  ],
+  "pinches": 0,
+  "tier": "Threats",
+  "seed": 29,
+  "par": 2,
+  "difficulty": 5.8
+ },
+ {
+  "id": "Pinches-23",
+  "name": "Pinches 1",
+  "grid": [
+   "....",
+   "...T",
+   ".GGA",
+   "..T."
+  ],
+  "pinches": 1,
+  "tier": "Pinches",
+  "seed": 23,
+  "par": 4,
+  "difficulty": 9.3
+ },
+ {
+  "id": "Pinches-4",
+  "name": "Pinches 2",
+  "grid": [
+   "....",
+   "....",
+   ".AGT",
+   "TG.."
+  ],
+  "pinches": 1,
+  "tier": "Pinches",
+  "seed": 4,
+  "par": 4,
+  "difficulty": 9.8
+ },
+ {
+  "id": "Pinches-29",
+  "name": "Pinches 3",
+  "grid": [
+   "....",
+   ".GTG",
+   "T..A",
+   "...."
+  ],
+  "pinches": 1,
+  "tier": "Pinches",
+  "seed": 29,
+  "par": 5,
+  "difficulty": 11.3
+ },
+ {
+  "id": "Full sheet-38",
+  "name": "Full sheet 1",
+  "grid": [
+   "..A.T",
+   "....G",
+   "...TG",
+   ".....",
+   "....."
+  ],
+  "pinches": 2,
+  "tier": "Full sheet",
+  "seed": 38,
+  "par": 5,
+  "difficulty": 12.9
+ },
+ {
+  "id": "Full sheet-61",
+  "name": "Full sheet 2",
+  "grid": [
+   ".AT..",
+   ".....",
+   "..T..",
+   ".....",
+   ".GG.."
+  ],
+  "pinches": 2,
+  "tier": "Full sheet",
+  "seed": 61,
+  "par": 5,
+  "difficulty": 15.1
+ },
+ {
+  "id": "Full sheet-23",
+  "name": "Full sheet 3",
+  "grid": [
+   ".....",
+   "G.T..",
+   "..AG.",
+   ".T...",
+   "....."
+  ],
+  "pinches": 2,
+  "tier": "Full sheet",
+  "seed": 23,
+  "par": 5,
+  "difficulty": 17.1
+ },
+ {
+  "id": "Walls-38",
+  "name": "Walls 1",
+  "grid": [
+   "..A.T",
+   "....G",
+   "...TG",
+   "....W",
+   "...W."
+  ],
+  "pinches": 2,
+  "tier": "Walls",
+  "seed": 38,
+  "par": 5,
+  "difficulty": 12
+ },
+ {
+  "id": "Walls-23",
+  "name": "Walls 2",
+  "grid": [
+   "...W.",
+   "G.TW.",
+   "..AG.",
+   ".T...",
+   "....."
+  ],
+  "pinches": 2,
+  "tier": "Walls",
+  "seed": 23,
+  "par": 6,
+  "difficulty": 15.6
+ },
+ {
+  "id": "Masterworks-20",
+  "name": "Masterworks 1",
+  "grid": [
+   "TT..A",
+   "G....",
+   ".TG..",
+   ".G...",
+   "...T."
+  ],
+  "pinches": 4,
+  "tier": "Masterworks",
+  "seed": 20,
+  "par": 8,
+  "difficulty": 19.8
+ },
+ {
+  "id": "Masterworks-24",
+  "name": "Masterworks 2",
+  "grid": [
+   "A....",
+   ".....",
+   "T..G.",
+   "TT..G",
+   "G.T.."
+  ],
+  "pinches": 4,
+  "tier": "Masterworks",
+  "seed": 24,
+  "par": 8,
+  "difficulty": 20.7
+ },
+ {
+  "id": "Masterworks-22",
+  "name": "Masterworks 3",
+  "grid": [
+   "...T.",
+   ".T..T",
+   "G....",
+   "...A.",
+   "GT..G"
+  ],
+  "pinches": 4,
+  "tier": "Masterworks",
+  "seed": 22,
+  "par": 8,
+  "difficulty": 20.9
+ }
+]
