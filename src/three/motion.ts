@@ -1,7 +1,7 @@
-import {Group, Mesh, MeshBasicMaterial, PlaneGeometry, RingGeometry} from 'three';
+import {DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, RingGeometry} from 'three';
 import {collide, foldPairs, type Action} from '../engine.ts';
-import {center, hinge, type Fold} from './layout.ts';
-import type {Tile} from './paper.ts';
+import {center, foldPose, hinge, type Fold} from './layout.ts';
+import {halfTile, type Tile} from './paper.ts';
 
 export function pinch(sheet: Group, tiles: Tile[][], action: Extract<Action, {type: 'pinch'}>) {
   const {r, c} = action;
@@ -24,6 +24,12 @@ export interface FoldMotion {
 }
 
 export function effects() {
+  const halfTiles = {
+    row: [halfTile('row', -1), halfTile('row', 1)],
+    col: [halfTile('col', -1), halfTile('col', 1)],
+  };
+  const backing = new PlaneGeometry(1, 1);
+  const creaseInk = new MeshBasicMaterial({color: 0xb6a68c, side: DoubleSide});
   const paper = new PlaneGeometry(0.07, 0.045);
   const dust = new MeshBasicMaterial({color: 0xb09265});
   const arc = new RingGeometry(0.19, 0.27, 32, 1, 0, Math.PI - 0.14);
@@ -39,7 +45,7 @@ export function effects() {
       return (t: number) => {
         anchor.scale.setScalar(1 + 0.24 * Math.sin(t * Math.PI));
         ring.scale.setScalar(1 - t * t);
-        ring.position.y = top + 0.045 * (1 - t);
+        ring.position.y += 0.045 * Math.sin(t * Math.PI);
         ring.renderOrder = 2;
       };
     }
@@ -48,6 +54,9 @@ export function effects() {
       for (const fleck of flecks) fleck.visible = false;
       sheet.add(...flecks);
       return (t: number) => {
+        const spread = 0.12 * Math.sin(t * Math.PI);
+        first.position.x = at.x - spread;
+        second.position.x = spread;
         first.scale.setScalar(1 - t);
         second.scale.setScalar(1 - t);
         flecks.forEach((fleck, i) => {
@@ -86,48 +95,99 @@ export function effects() {
   function fold(sheet: Group, tiles: Tile[][], action: Fold, reverse: boolean): FoldMotion {
     const size = {rows: tiles.length, cols: tiles[0].length};
     const seam = hinge(size, action, reverse);
+    const {along, rotation, outward, tailLength} = seam;
+    const row = action.axis === 'row';
     const flap = new Group();
     flap.position.set(seam.x, 0, seam.z);
     sheet.add(flap);
+
+    // The boxes leave 0.02-unit lines between cells. Back those lines with
+    // joined paper panels so even an edge-on fold has a continuous surface.
+    function panel(parent: Group, start: number, length: number) {
+      const mesh = new Mesh(backing, creaseInk);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.scale.set(row ? size.cols : length, row ? length : size.rows, 1);
+      mesh.position[along] = start + length / 2;
+      parent.add(mesh);
+    }
+    const stationaryLength = (row ? size.rows : size.cols) - seam.beyond - 1;
+    panel(sheet, seam[along] - (reverse ? stationaryLength : 0), stationaryLength);
+    const flapLength = tailLength ? 0.5 : 1;
+    panel(flap, reverse ? 0 : -flapLength, flapLength);
+
+    // This group starts at the grabbed centre. Its origin will ride B.
+    const tail = new Group();
+    const following: Tile[] = [];
+    if (tailLength) {
+      tail.position[along] = seam[along] + outward * 0.5;
+      sheet.add(tail);
+      panel(tail, reverse ? 0 : -tailLength, tailLength);
+      for (const tile of tiles.flat()) {
+        const line = row ? tile.r : tile.c;
+        if ((line - seam.grabbed) * outward <= 0) continue;
+        tail.attach(tile.root);
+        following.push(tile);
+      }
+    }
+
     const pairs = foldPairs(tiles, action.axis, action.i).map(pair => {
       const [a, b] = reverse ? [pair[1], pair[0]] : pair;
-      // The moving token floats in sheet space so it never turns face down.
       sheet.attach(a.token);
       flap.attach(a.root);
+      let far;
+      if (tailLength) {
+        const halves = halfTiles[action.axis];
+        a.paper.geometry = halves[Number(!reverse)];
+        far = new Mesh(halves[Number(reverse)], a.paper.material);
+        far.position[rotation] = a.root.position[rotation];
+        tail.add(far);
+      }
       const contact = a.piece !== '.' && b.piece !== '.';
       if (a.piece !== '.') b.token.visible = b.piece !== '.';
       a.token.visible = a.piece !== '.';
       a.token.renderOrder = 1;
-      return {a, b, resolve: contact ? collision(a, b, sheet) : null};
+      return {a, b, far, resolve: contact ? collision(a, b, sheet) : null};
     });
     function flip(t: number) {
-      const angle = t * Math.PI;
-      flap.rotation[seam.rotation] = angle * seam.direction;
-      const landing = (1 - Math.cos(angle)) / 2;
-      for (const {a, b, resolve} of pairs) {
-        // At 180° the underside faces up. Offset the box by the combined
-        // thickness so its old top rests exactly on the receiving tile.
-        a.paper.position.y = a.h / 2 - (a.h + b.h) * landing;
-        a.token.position.copy(a.root.position).applyQuaternion(flap.quaternion).add(flap.position);
-        a.token.position.y += a.h + 0.008 + b.h * landing + 0.26 * Math.sin(angle);
-        b.token.position.y = b.h + 0.004 + a.h * landing;
-        if (resolve) {
-          a.token.position.x -= 0.12 * landing;
-          b.token.position.x = 0.12 * landing;
+      const pose = foldPose(seam, t);
+      flap.rotation[rotation] = pose.rotation;
+      if (tailLength) {
+        tail.position[along] = pose.crease;
+        tail.position.y = pose.rise;
+        tail.rotation[rotation] = pose.tilt;
+        for (const {token} of following) {
+          token.rotation.set(-Math.PI / 2, 0, 0, 'ZXY');
+          token.rotation[rotation] -= pose.tilt;
         }
+      }
+      const landing = (1 - Math.cos(pose.rotation)) / 2;
+      for (const {a, b, far} of pairs) {
+        // Keep the rotating box around its hinge plane. The upper surface
+        // takes on the combined thickness as it lands over the neighbour.
+        const stack = a.h + b.h * landing;
+        a.paper.scale.y = far ? a.h : stack;
+        a.paper.position.y = a.paper.scale.y * (0.5 - landing);
+        if (far) {
+          far.scale.y = stack;
+          far.position.y = stack / 2;
+        }
+        a.token.position[along] = pose.crease;
+        a.token.position.y = pose.rise + stack + 0.004;
       }
     }
     function impact(t: number) {
       for (const {a, b, resolve} of pairs) {
-        if (!resolve) continue;
-        a.token.position.x = b.root.position.x - 0.12 * (1 - t);
-        b.token.position.x = 0.12 * (1 - t);
-        resolve(t);
+        a.token.position.y = a.h + b.h + 0.004;
+        b.token.position.y = b.h + 0.004 + a.h * t;
+        resolve?.(t);
       }
     }
     return {flip, impact};
   }
   function dispose() {
+    for (const half of [...halfTiles.row, ...halfTiles.col]) half.dispose();
+    backing.dispose();
+    creaseInk.dispose();
     paper.dispose();
     dust.dispose();
     arc.dispose();

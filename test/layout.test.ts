@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {center, closeOffset, framing, height, hinge, tilt, fieldOfView, type Fold} from '../src/three/layout.ts';
+import {center, closeOffset, foldPose, framing, height, hinge, tilt, fieldOfView, type Fold} from '../src/three/layout.ts';
 import {direction} from '../src/three/gestures.ts';
 
 const size = {rows: 4, cols: 5};
@@ -12,7 +12,7 @@ test('rectangular sheets are centered and join counts determine thickness', () =
   assert.equal(height({row: 2, col: 3}), 0.12);
 });
 
-test('either strip rises over the same seam and closes onto the stationary strip', () => {
+test('edge turns and interior pleats land on the same neighbour and close without a gap', () => {
   for (const axis of ['row', 'col'] as const) {
     const row = axis === 'row';
     const count = row ? size.rows : size.cols;
@@ -27,11 +27,25 @@ test('either strip rises over the same seam and closes onto the stationary strip
         assert.equal(seam[key], (start + end) / 2);
         assert.equal(seam.rotation, row ? 'x' : 'z');
         assert.ok((start - seam[key]) * seam.direction * (row ? -1 : 1) > 0);
+        assert.equal(seam.tailLength === 0, removed === 0 || removed === count - 1);
+        assert.equal(foldPose(seam, 0).crease, start);
+        assert.equal(foldPose(seam, 1).crease, end);
+        for (let step = 0; step <= 20; step++) {
+          const {crease, rise, tilt} = foldPose(seam, step / 20);
+          assert.ok(rise >= 0);
+          assert.ok(Math.abs(Math.hypot(crease - seam[key], rise) - 0.5) < 1e-12);
+          if (seam.tailLength) {
+            const outerHeight = rise + seam.direction * seam.tailLength * Math.sin(tilt);
+            assert.ok(Math.abs(outerHeight) < 1e-12);
+          }
+        }
         const next = {rows: size.rows - Number(row), cols: size.cols - Number(!row)};
+        const offset = closeOffset(fold, reverse);
         for (let line = 0; line < count - 1; line++) {
           const old = line < removed ? line : line + 1;
-          const offset = closeOffset(fold, reverse, line, line);
-          assert.equal(center(next, line, line)[key] + offset[key], center(size, old, old)[key]);
+          const following = (old - removed) * seam.outward > 0;
+          const landed = center(size, old, old)[key] - (following ? seam.outward : 0);
+          assert.equal(center(next, line, line)[key] + offset[key], landed);
         }
       }
     }
