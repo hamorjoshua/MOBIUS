@@ -11,9 +11,15 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test test/*.test.ts",
+    "test:browser": "npm run build && node --test e2e/renderer.spec.ts",
     "levels": "node scripts/levels.ts"
   },
   "devDependencies": {
+    "@types/three": "^0.187.0",
+    "playwright": "^1.66.1",
     "vite": "^7.2.0"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
   }
 }
