@@ -97,3 +97,23 @@ dialog{background:var(--paper);color:var(--ink);border:1px solid var(--ink);bord
 .puzzle-list{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 .puzzle-list button{flex:1 1 40%}
 .puzzle-list button[aria-pressed=true]{outline:2px solid currentColor}
+
+/* The canvas handles pointers. The matching cell buttons stay in the tab order. */
+.board-3d,.board-keys { position:absolute;inset:0;width:100%;height:100%; }
+.board-3d canvas {
+  width:100%;height:100%;display:block;touch-action:none;cursor:grab;
+  filter:drop-shadow(0 1px 0 #705433) drop-shadow(2px 6px 5px #56371336);
+}
+.board-3d canvas:active { cursor:grabbing; }
+.board-3d .contact-mark {
+  bottom:auto;transform:translate(-50%,-25%);pointer-events:none;
+  border-radius:2px;box-shadow:0 1px 3px #66442230;
+}
+.board-keys { display:block;background:none;border:0;pointer-events:none; }
+.board-keys .cell {
+  position:absolute;transform:translate(-50%,-50%);background:none;
+  opacity:0;outline-offset:-3px;
+}
+.board-keys .cell:focus-visible { opacity:1; }
+.board-keys .cell > *,.board-keys .cell.empty:after { display:none; }
+.control:has(> .message:first-child) { padding-top:10px;border-top:1px solid var(--line); }
