@@ -79,20 +79,58 @@ Put these in `layout.ts` as pure functions.
 
 ## 5. Folds
 
-**Direction and hinge.** The engine move `{type: 'fold', axis: 'row', i}` merges rows `i` and `i + 1` into one row at index `i`. Because `collide` is symmetric, the result is the same whichever strip goes over. The view can therefore let the player drag either strip across the seam; both map to the same action.
+**Direction.** The engine move `{type: 'fold', axis: 'row', i}` merges rows `i` and `i + 1` into one row at index `i`. Because `collide` is symmetric, the result is the same whichever strip moves. The player can drag either strip toward the other; both map to the same action. The strip under the finger is the **grabbed strip**, and the other is its **neighbour**.
+
+Real paper decides how the fold looks. The sheet must stay in one piece at every frame: no strip detaches, and no gap opens anywhere in the sheet. That gives two kinds of fold, chosen by the grabbed strip.
+
+**Edge fold (the grabbed strip is on the edge of the sheet).** Nothing lies beyond it, so it turns over like a page. The hinge is the grid line between the two strips.
 
 | Move | Hinge line | Rotation |
 | --- | --- | --- |
 | `axis: 'row', i` | Parallel to x, at `z = (i + 0.5) − (rows − 1) / 2`, `y = 0` | 180° about that line; the moving strip passes over the top (y > 0) |
 | `axis: 'col', i` | Parallel to z, at `x = (i + 0.5) − (cols − 1) / 2`, `y = 0` | 180° about that line, over the top |
 
-To rotate about the hinge: put the moving strip's tiles and pieces in a `Group` whose origin is on the hinge line, then rotate the group. A piece rides its tile, so after 180° it is face down. During the flip, keep each piece's token facing up: counter-rotate it, or lift it into a float layer, as `folds.js` does in 2D. The player must see both pieces meet.
+To rotate about the hinge, put the strip's tiles and pieces in a `Group` whose origin is on the hinge line, then rotate the group. The grabbed strip's centre lands on the neighbour's centre.
+
+**Pleat (the grabbed strip is inside the sheet).** It is still joined to the paper beyond it, so it cannot turn over. Instead the sheet makes a half-cell Z-pleat, and the crease runs through the centre of the grabbed cell, not along a grid line. Only the grabbed strip and its neighbour take part.
+
+Side view, grabbing row `g` and pulling it toward its neighbour `n` (one cell = 1 unit):
+
+```
+before:   ───── n ─────┬───── g ─────┬── rest of sheet
+                ●      A      B
+             n centre      g centre (crease B)
+
+after:            B═══════════════════ rest of sheet   top: far half of g
+                 B─────A                               middle: near half of g, reversed
+          ── n ──●─────A                               bottom: n (far half under the pleat)
+                 ↑ crease B now sits on n's centre: the pieces meet here
+```
+
+- Crease **A** is the grid line between `n` and `g`. Crease **B** is the centre line of `g`. The segment A–B is half a cell long.
+- Pleat depth is half a cell, so the sheet takes up exactly one cell less, as the rule says.
+- Crease B travels from `g`'s centre to `n`'s centre, so the two pieces meet there and collide.
+- The merged cell shows the near half of `n` and the far half of `g`, with the pleat's folded edge across its middle. Under that edge are three layers; the engine counts two. The view may show a slight ridge along the pleat edge. Thickness elsewhere follows `paper` as usual.
+
+Motion. With fold angle `θ = progress × 180°`, measured along the drag axis from A toward `g`:
+
+| Part | Where it is at angle θ |
+| --- | --- |
+| Paper before A (all of `n` and everything beyond it) | Does not move |
+| Segment A–B | Turns about A, up and over: B is at `A + 0.5·(cos θ, sin θ)` |
+| Paper after B (far half of `g` and the rest of the sheet) | Moves rigidly toward `n` by `0.5·(1 − cos θ)`. Its near edge rides on B. It tilts so that its far edge stays on the table, and it settles flat on top of the pleat at θ = 180° |
+
+The grabbed piece rides crease B on the folded edge. The neighbour's piece stays put. They meet at θ = 180°.
+
+**Both kinds.** During the motion, keep each piece's token facing up: counter-rotate it, or lift it into a float layer, as `folds.js` does in 2D. The player must see both pieces meet.
+
+**Known gap.** The first Three.js version (`src/three/motion.ts`) turns every strip over a grid-line hinge. For an interior strip this pulls the strip away from the paper beyond it and leaves a gap. Interior folds must use the pleat above.
 
 **Beats.** Keep the timing of the current 2D version (`folds.js`). Players already know it.
 
 | Beat | Time | What happens |
 | --- | --- | --- |
-| Flip | 560 ms | The strip lifts, swings 180° over the hinge and lands on its neighbour, one layer higher. Ease out. |
+| Flip | 560 ms | Edge fold: the strip lifts, swings 180° over the hinge and lands on its neighbour, one layer higher. Pleat: crease B rolls over to the neighbour's centre and the rest of the sheet follows. Ease out. |
 | Collide | 440 ms | Each stacked pair resolves in place (section 6). |
 | Close | 320 ms | The merged line takes its place, and every tile slides to its position in the new layout. |
 | Settle | 220 ms | Camera refit. Thickness updates from `after.paper`. |
@@ -159,6 +197,8 @@ This replaces the four-step flow: Fold rows or Fold cols, tap a row, Preview, Co
 
 - [ ] Every level in `levels.json` and both studies can be played to the end in 3D.
 - [ ] A fold reads as paper going over paper: lift, swing, land, collide, close.
+- [ ] Edge strips turn over on the grid line. Interior strips pleat, with the crease through the centre of the grabbed cell.
+- [ ] The sheet stays in one piece in every frame of every fold: no strip detaches and no gap opens.
 - [ ] Paper thickness matches `paper` layers after every move.
 - [ ] One drag commits a fold, with no extra buttons. A short drag does nothing.
 - [ ] Illegal folds and pinches resist and explain why.
