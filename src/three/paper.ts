@@ -2,8 +2,8 @@ import {
   BoxGeometry, CanvasTexture, Float32BufferAttribute, Group, Mesh,
   MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, SRGBColorSpace, TextureLoader,
 } from 'three';
-import type {Piece, State} from '../engine.ts';
-import {center, height, type Size} from './layout.ts';
+import {foldPairs, type Action, type Piece, type State} from '../engine.ts';
+import {center, height, hinge, type Fold, type Size} from './layout.ts';
 
 function print(draw?: (pen: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement('canvas');
@@ -12,6 +12,46 @@ function print(draw?: (pen: CanvasRenderingContext2D) => void) {
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   return texture;
+}
+
+function rotatePrint(face: MeshLambertMaterial) {
+  const map = face.map!;
+  face.map = print(pen => {
+    pen.translate(pen.canvas.width, 0);
+    pen.rotate(Math.PI / 2);
+    pen.drawImage(map.image as HTMLCanvasElement, 0, 0);
+  });
+  map.dispose();
+}
+
+function foldPrint(grabbed: MeshLambertMaterial, neighbour: MeshLambertMaterial, seam: ReturnType<typeof hinge>) {
+  const row = seam.along === 'z';
+  const source = grabbed.map!.image as HTMLCanvasElement;
+  const target = neighbour.map!.image as HTMLCanvasElement;
+  const pen = target.getContext('2d')!;
+  const side = target.width;
+  pen.save();
+  if (seam.tailLength) {
+    // The outside half of the grabbed print covers the same half of
+    // its neighbour. Draw a fine shadow and highlight along crease B.
+    const half = side / 2;
+    const start = seam.outward > 0 ? half : 0;
+    const rect = [row ? 0 : start, row ? start : 0, row ? side : half, row ? half : side] as const;
+    pen.drawImage(source, ...rect, ...rect);
+    pen.translate(half, half);
+    if (!row) pen.rotate(-Math.PI / 2);
+    pen.scale(1, seam.outward);
+    pen.fillStyle = '#8e705480';
+    pen.fillRect(-half, -4, side, 4);
+    pen.fillStyle = '#fffbed';
+    pen.fillRect(-half, 0, side, 3);
+  } else {
+    pen.translate(row ? 0 : side, row ? side : 0);
+    pen.scale(row ? 1 : -1, row ? -1 : 1);
+    pen.drawImage(source, 0, 0);
+  }
+  pen.restore();
+  neighbour.map!.needsUpdate = true;
 }
 
 function tileGeometry() {
@@ -25,6 +65,23 @@ function tileGeometry() {
     else colors.push(0.56, 0.48, 0.38);
   }
   box.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  return box;
+}
+
+// Keep the local origin on crease B. Crop the UVs on the two paper faces
+// so a crease splits the original print without shrinking or repeating it.
+export function halfTile(axis: Fold['axis'], side: -1 | 1) {
+  const box = tileGeometry();
+  const {position, normal, uv} = box.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const coord = axis === 'row' ? position.getZ(i) : position.getX(i);
+    if (coord * side > 0) continue;
+    if (axis === 'row') position.setZ(i, 0);
+    else position.setX(i, 0);
+    if (!normal.getY(i)) continue;
+    if (axis === 'row') uv.setY(i, 0.5);
+    else uv.setX(i, 0.5);
+  }
   return box;
 }
 
@@ -77,9 +134,10 @@ export function materials(redraw: () => void) {
   }
 
   // Crop the single crease print across the grid, so a tile carries its part
-  // of the pattern as it lifts. Reuse the prints until the dimensions change.
+  // of the pattern as it lifts. Keep the prints across redraws of the same run.
   const sheet = new Image(512, 512);
   let faces: MeshLambertMaterial[][] = [];
+  let printedState: State | undefined;
   function clearFaces() {
     for (const face of faces.flat()) {
       face.map!.dispose();
@@ -105,10 +163,37 @@ export function materials(redraw: () => void) {
   };
   sheet.src = new URL('../art/creases.svg', import.meta.url).href;
 
+  // Transfer the visible ink only once a move has committed. A drag that
+  // springs back can always rebuild its meshes from the untouched prints.
+  function advance(after: State, action: Action, reverse: boolean) {
+    if (action.type === 'pinch') {
+      const {r, c} = action;
+      const block = [[r, c], [r, c + 1], [r + 1, c + 1], [r + 1, c]];
+      const old = block.map(([y, x]) => faces[y][x]);
+      block.forEach(([y, x], i) => {
+        const face = old[(i + 3) % 4];
+        rotatePrint(face);
+        faces[y][x] = face;
+      });
+    } else {
+      const seam = hinge({rows: faces.length, cols: faces[0].length}, action, reverse);
+      for (const pair of foldPairs(faces, action.axis, action.i)) {
+        const [grabbed, neighbour] = reverse ? [pair[1], pair[0]] : pair;
+        foldPrint(grabbed, neighbour, seam);
+        grabbed.map!.dispose();
+        grabbed.dispose();
+      }
+      if (action.axis === 'row') faces.splice(seam.grabbed, 1);
+      else for (const line of faces) line.splice(seam.grabbed, 1);
+    }
+    printedState = after;
+  }
+
   function tiles(state: State, group: Group) {
     const size = {rows: state.grid.length, cols: state.grid[0].length};
-    if (faces.length !== size.rows || faces[0].length !== size.cols) {
+    if (state !== printedState) {
       clearFaces();
+      printedState = state;
       faces = state.grid.map((row, r) => row.map((_, c) => {
         const face = new MeshLambertMaterial({map: print(), vertexColors: true});
         paint(face, r, c, size);
@@ -142,5 +227,5 @@ export function materials(redraw: () => void) {
     box.dispose();
     plane.dispose();
   }
-  return {tiles, dispose};
+  return {tiles, advance, dispose};
 }
