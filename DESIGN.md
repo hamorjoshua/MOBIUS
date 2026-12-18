@@ -21,8 +21,8 @@ A puzzle about folding paper. The 5×5 board is a sheet. Fold neighbouring rows 
 - A small, deterministic engine that is easy to solve exhaustively, so new levels can be checked automatically.
 
 ## What isn't working yet
-- Only one real puzzle. (The wall study has no solution by design.)
-- No difficulty ramp: the one puzzle is fairly hard for a first encounter.
+- The board is drawn flat; folds don't read as paper going over paper.
+- Folding takes four taps (mode, row, preview, commit).
 
 ## Ideas
 - **A level pipeline:** generate boards, solve them exhaustively, and keep those with a unique or near-unique solution and an interesting length. Order them by shortest-solution length and branching.
@@ -34,3 +34,17 @@ A puzzle about folding paper. The 5×5 board is a sheet. Fold neighbouring rows 
 ## Open questions
 - Should non-square or larger sheets (6×6, 5×7) be in scope?
 - Undo is free right now. Keep it free (pure puzzle) or limit it (adds tension)?
+
+## Architecture
+Rules, solving and generation are separate from drawing, so a new renderer (for example 3D) only replaces `main.js`, `folds.js` and `shell.js`.
+
+- `src/engine.ts`: the rules. A `Puzzle` is data (grid strings, pinch budget, lock size). `COLLISIONS` is the one table of what two pieces become; new pieces add entries there. `applyToGrid` is the board-only effect of a move, shared by the game and the solver. `simulateAction` adds notes, counters and the paper-layer history (`paper[r][c]` = joins along each axis), which a 3D view can use for sheet thickness.
+- `src/solver.ts`: exhaustive breadth-first search. Returns the shortest win, how many shortest lines win, how many winning endings exist, and one winning line.
+- `src/generator.ts`: seeded placement plus a `Recipe` per tier (size, pieces, pinches, move range, how forgiving). Keeps candidates the solver accepts and scores their difficulty.
+- `scripts/levels.ts`: the ramp. `npm run levels` rewrites `src/levels.json`; the tests replay every level to a win in par.
+- `src/puzzles.ts`: hand-made boards (the opening study and the wall study).
+
+## 3D notes (not started)
+- TypeScript with Three.js fits the current Vite build; no other language is needed.
+- A fold is a rigid hinge: group the strip's tiles and rotate them 180° about the crease, then land them with a small thickness offset per layer.
+- Drag-to-fold: drag a strip's edge over its neighbour, preview while dragging, release to commit.
