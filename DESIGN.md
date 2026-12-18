@@ -45,6 +45,7 @@ Rules, solving and generation are separate from drawing, so a new renderer (for 
 - `src/puzzles.ts`: hand-made boards (the opening study and the wall study).
 
 ## 3D notes (not started)
+The full implementation guide is [docs/RENDERER_3D.md](docs/RENDERER_3D.md).
 - TypeScript with Three.js fits the current Vite build; no other language is needed.
 - A fold is a rigid hinge: group the strip's tiles and rotate them 180° about the crease, then land them with a small thickness offset per layer.
 - Drag-to-fold: drag a strip's edge over its neighbour, preview while dragging, release to commit.
