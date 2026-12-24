@@ -55,7 +55,19 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('message', event => {
   if (event.data === 'activate-update') event.waitUntil(self.skipWaiting());
+  if (event.data === 'clean-caches') event.waitUntil(cleanCaches());
 });
+
+// Each page asks for this once it has loaded. Older caches stay while another window may still need them,
+// or while a newer version is downloading or waiting, because its cache would look out of date from here.
+async function cleanCaches() {
+  const keys = await caches.keys();
+  const windows = (await self.clients.matchAll({includeUncontrolled:true})).filter(client => client.url.startsWith(scope));
+  if (windows.length > 1 || self.registration.installing || self.registration.waiting) return;
+  for (const key of keys) {
+    if (key.startsWith(prefix) && key !== cacheName) await caches.delete(key);
+  }
+}
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
