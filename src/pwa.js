@@ -28,6 +28,9 @@ async function registerGame() {
     else showUpdate();
   });
   if (registration.waiting && matchMedia('(display-mode: standalone)').matches) loadUpdate();
+  // Drop caches left by earlier versions, unless an update is already on its way in.
+  if (!requested && !registration.installing && !registration.waiting)
+    worker.controller?.postMessage('clean-caches');
   if (existing && !requested) registration.update().catch(() => {});
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) registration.update().catch(() => {});
