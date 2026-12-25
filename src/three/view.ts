@@ -172,7 +172,7 @@ class Board implements BoardView {
 
   private positionLabels() {
     for (const {element, tile} of this.labels) {
-      const {x, z} = tile.root.position;
+      const {x, z} = tile.root.getWorldPosition(new Vector3());
       const point = this.project(x, tile.h, z + 0.32);
       element.style.left = point.x + 'px';
       element.style.top = point.y + 'px';
@@ -339,8 +339,10 @@ class Board implements BoardView {
   async play(before: State, action: Action, after: State) {
     const drag = this.drag;
     this.drag = undefined;
+    const reverse = drag?.reverse ?? false;
     const marks = this.controls.contacts(before, action, after);
     if (reduced()) {
+      this.art.advance(after, action, reverse);
       this.render(after);
       this.showContacts(marks);
       await this.animate(150, t => { this.renderer.domElement.style.opacity = String(t); });
@@ -351,24 +353,22 @@ class Board implements BoardView {
       const turn = pinch(this.sheet, this.tiles, action);
       if (!await this.animate(700, t => turn(smooth(t)))) return;
     } else {
-      const reverse = drag?.reverse ?? false;
       const start = drag?.progress ?? 0;
       const motion = drag?.motion ?? this.fx.fold(this.sheet, this.tiles, action, reverse);
       this.highlight(null);
       this.showContacts(marks, action, reverse);
       if (!await this.animate(560 * (1 - start), t => motion.flip(start + (1 - start) * ease(t)))) return;
       if (!await this.animate(440, motion.impact)) return;
+      const offset = closeOffset(action, reverse);
+      if (!await this.animate(320, t => {
+        this.sheet.position.set(-offset.x * smooth(t), 0, -offset.z * smooth(t));
+      })) return;
+    }
+    this.art.advance(after, action, reverse);
+    if (action.type === 'fold') {
       const old = dimensions(before);
       this.build(after);
       this.showContacts(marks);
-      const slides = this.tiles.flat().map(({root, r, c}) => ({
-        root, end: root.position.clone(), offset: closeOffset(action, reverse, r, c),
-      }));
-      if (!await this.animate(320, t => {
-        for (const {root, end, offset} of slides) {
-          root.position.set(end.x + offset.x * (1 - smooth(t)), 0, end.z + offset.z * (1 - smooth(t)));
-        }
-      })) return;
       if (!await this.animate(220, t => this.fit({
         rows: old.rows + (this.size.rows - old.rows) * smooth(t),
         cols: old.cols + (this.size.cols - old.cols) * smooth(t),

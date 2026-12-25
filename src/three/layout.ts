@@ -13,20 +13,38 @@ export function height({row, col}: Layer) {
 }
 
 export function hinge(size: Size, {axis, i}: Fold, reverse: boolean) {
-  const direction = reverse ? -1 : 1;
+  const row = axis === 'row';
+  const grabbed = i + Number(reverse);
+  const count = row ? size.rows : size.cols;
+  // Positive distances from A point out through the grabbed strip.
+  const outward = reverse ? 1 : -1;
+  const beyond = reverse ? count - 1 - grabbed : grabbed;
   const seam = center(size, i + 0.5, i + 0.5);
-  return axis === 'row'
-    ? {x: 0, z: seam.z, rotation: 'x' as const, direction}
-    : {x: seam.x, z: 0, rotation: 'z' as const, direction: -direction};
+  return {
+    x: row ? 0 : seam.x, z: row ? seam.z : 0,
+    along: row ? 'z' as const : 'x' as const,
+    rotation: row ? 'x' as const : 'z' as const,
+    direction: row ? -outward : outward,
+    grabbed, outward, beyond,
+    tailLength: beyond ? beyond + 0.5 : 0,
+  };
 }
 
-// A merged cell starts at the position of the strip that stayed on the table.
-// All old centres are half a cell away from their new, re-centred position.
-export function closeOffset(fold: Fold, reverse: boolean, r: number, c: number) {
-  const row = fold.axis === 'row';
-  const removed = fold.i + Number(reverse);
-  const offset = (row ? r : c) < removed ? -0.5 : 0.5;
-  return {x: row ? 0 : offset, z: row ? offset : 0};
+export function foldPose(seam: ReturnType<typeof hinge>, progress: number) {
+  const angle = progress * Math.PI;
+  const rise = 0.5 * Math.sin(angle);
+  // B travels a half-circle about A. The rest of the sheet pivots at B,
+  // with its full length preserved and its outside edge touching the table.
+  const crease = seam[seam.along] + seam.outward * 0.5 * Math.cos(angle);
+  const tilt = seam.tailLength ? -Math.asin(rise / seam.tailLength) : 0;
+  return {crease, rise, rotation: seam.direction * angle, tilt: seam.direction * tilt};
+}
+
+// By the time the pieces meet, the sheet has already shortened by one
+// cell. Both sides now need exactly the same translation to re-centre.
+export function closeOffset(fold: Fold, reverse: boolean) {
+  const offset = reverse ? -0.5 : 0.5;
+  return fold.axis === 'row' ? {x: 0, z: offset} : {x: offset, z: 0};
 }
 
 export const fieldOfView = 35;
